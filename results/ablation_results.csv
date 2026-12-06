@@ -1,0 +1,16 @@
+id,variant,val_skin_bacc,test_skin_bacc,val_retina_qwk,test_retina_qwk,val_gi_bacc,test_gi_bacc,val_S,epochs_run,best_epoch,params_M
+A1,ViT-Base skin only,84.44,80.61,,,,,,16,11,85.81
+A2,ViT-Base retina only,,,0.901,0.907,,,,9,4,85.80
+A3,ViT-Base GI only,,,,,95.25,95.38,,16,11,85.81
+A4,Concatenation instead of FMCA,82.96,82.13,0.876,0.898,93.62,95.38,264.23,12,12,88.60
+A5,Frequency path only,16.41,23.07,0.602,0.522,50.00,52.62,126.62,30,28,1.61
+A6,FMCA without Mamba,79.34,80.99,0.882,0.904,94.75,94.75,262.26,12,8,93.32
+A7,Full model lambda=0,84.65,82.25,0.891,0.907,94.00,95.25,267.79,16,11,100.87
+A8,Full model lambda=0.1 + Ben Graham (reference),83.47,79.93,0.901,0.907,94.12,94.88,267.71,19,14,100.87
+A9,A8 + CLAHE on skin and GI,83.70,81.95,0.888,0.909,93.62,94.88,266.10,16,11,100.87
+A10,A8 without any enhancement,84.51,82.34,0.895,0.896,94.12,95.25,268.11,13,8,100.87
+A11,A8 without augmentation,85.55,81.00,0.885,0.875,95.50,94.25,269.55,9,4,100.87
+A12,Joint ViT only (no frequency path no FMCA),81.29,82.57,0.878,0.901,94.50,95.38,263.57,12,7,85.82
+A13,A10 + CLAHE on skin only,83.11,79.43,0.893,0.897,94.88,95.50,267.27,14,9,100.87
+A14,Full model lambda=1,84.06,79.49,0.895,0.905,93.50,94.88,267.02,13,12,100.87
+A15,Selected: no enhancement + augmentation + lambda=0,82.83,81.52,0.894,0.910,94.88,94.75,267.16,16,11,100.87

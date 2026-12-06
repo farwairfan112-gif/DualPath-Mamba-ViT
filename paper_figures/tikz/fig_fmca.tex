@@ -1,0 +1,60 @@
+% Fig. 3: FMCA block (Eqs. 14-18). Coordinates in inches (7.2 in x 2.2 in).
+\begin{tikzpicture}[dg]
+\path[use as bounding box] (0,0.05) rectangle (7.2,2.2);
+\tok{0.10}{1.45}{dBlueF}{dBlueE}
+\node[font=\dfs,anchor=south] at (0.1375,1.86) {$T_v$};
+\tok{0.10}{0.25}{dRedF}{dRedE}
+\node[font=\dfs,anchor=north] at (0.1375,0.22) {$T_f$};
+\bx{0.50}{1.42}{1.00}{1.72}{Concat}
+\bx{1.15}{1.42}{1.75}{1.72}{Linear + LN}
+\draw[ar] (0.175,1.64) -- (0.50,1.64);
+\draw[ln] (0.175,0.44) -- (0.32,0.44) -- (0.32,0.625);
+\draw[ar] (0.32,0.695) |- (0.50,1.50);       % hop over the Q line
+\draw[ar] (0.25,1.64) |- (2.15,0.66);
+\draw[ar] (0.32,0.44) -- (2.15,0.44);
+\node[font=\dfl,anchor=south] at (1.85,0.67) {Q};
+\node[font=\dfl,anchor=south] at (1.85,0.45) {K, V};
+\draw[ar] (1.00,1.57) -- (1.15,1.57);
+% bidirectional Mamba
+\pnl{dPurpF}{dPurpE}{1.95}{1.05}{4.15}{2.15}
+\node[font=\dft,anchor=north] at (3.05,2.11) {Bidirectional Mamba};
+\bx{2.60}{1.70}{3.30}{1.95}{Mamba}
+\bx{2.15}{1.15}{2.45}{1.40}{Flip}
+\bx{2.60}{1.15}{3.30}{1.40}{Mamba}
+\bx{3.45}{1.15}{3.75}{1.40}{Flip}
+\draw[ar] (1.75,1.57) -- (2.05,1.57) |- (2.60,1.825);
+\draw[ar] (2.05,1.57) |- (2.15,1.275);
+\draw[ar] (2.05,1.55) -- (3.88,1.55);
+\node[font=\dfl,anchor=south] at (3.00,1.555) {identity};
+\node[font=\dfs,anchor=south] at (1.88,1.59) {$\tilde{X}$};
+\draw[ar] (2.45,1.275) -- (2.60,1.275);
+\draw[ar] (3.30,1.275) -- (3.45,1.275);
+\opl{3.95}{1.55}
+\draw[ar] (3.30,1.825) -| (3.95,1.62);
+\draw[ar] (3.75,1.275) -| (3.95,1.48);
+\bx{4.30}{1.42}{4.60}{1.68}{LN}
+\draw[ar] (4.02,1.55) -- (4.30,1.55);
+% cross-attention
+\pnl{dYelF}{dYelE}{1.95}{0.15}{4.15}{0.90}
+\bx{2.15}{0.30}{3.75}{0.80}{Multi-head cross-attention\\12 heads}
+\opl{4.75}{1.10}
+\draw[ar] (4.60,1.55) -| (4.75,1.17);
+\draw[ar] (3.75,0.55) -| (4.75,1.03);
+\node[font=\dfs,anchor=west] at (4.79,1.40) {$M$};
+\node[font=\dfs,anchor=south] at (4.20,0.57) {$C_{\mathrm{att}}$};
+% add, LN, residual MLP
+\bx{4.95}{0.97}{5.25}{1.23}{LN}
+\draw[ar] (4.82,1.10) -- (4.95,1.10);
+\draw[fill=white,line width=0.5pt] (5.585,0.985) rectangle (6.035,1.285);
+\bx{5.55}{0.95}{6.00}{1.25}{MLP}
+\draw[ar] (5.25,1.10) -- (5.55,1.10);
+\node[font=\dfs,anchor=north] at (5.40,1.08) {$Z$};
+\opl{6.25}{1.10}
+\draw[ar] (6.035,1.10) -- (6.18,1.10);
+\draw[ar] (5.38,1.10) -- (5.38,1.48) -| (6.25,1.17);
+\node[font=\dfl,anchor=south] at (5.82,1.49) {residual};
+\bx{6.42}{0.97}{6.72}{1.23}{LN}
+\draw[ar] (6.32,1.10) -- (6.42,1.10);
+\draw[ar] (6.72,1.10) -- (6.98,1.10);
+\node[font=\dfs,anchor=west] at (7.00,1.10) {$F$};
+\end{tikzpicture}

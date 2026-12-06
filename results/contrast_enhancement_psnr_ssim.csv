@@ -1,0 +1,6 @@
+,,PSNR_dB,PSNR_dB,MSE,MSE,SSIM,SSIM
+,,mean,std,mean,std,mean,std
+dataset,enhancement,,,,,,
+kvasir,clahe,20.8713,1.4077,558.8934,170.0826,0.8039,0.0485
+retina,ben_graham,8.6618,0.5899,8929.2233,1192.0557,0.3061,0.042
+skin,clahe,21.1972,2.7185,572.7554,254.5237,0.8592,0.04

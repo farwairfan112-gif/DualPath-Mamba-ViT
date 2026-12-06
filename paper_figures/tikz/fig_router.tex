@@ -1,0 +1,24 @@
+% Fig. 4: deployment flowchart, one column wide. Coordinates in inches (3.45 in x 2.4 in).
+\begin{tikzpicture}[dg]
+\path[use as bounding box] (0,0.38) rectangle (3.45,2.42);
+\node[inner sep=0,anchor=south west] at (0.05,1.88) {\includegraphics[width=0.45in,height=0.45in]{figures/src/fundus.png}};
+\draw[line width=0.4pt] (0.05,1.88) rectangle (0.50,2.33);
+\node[font=\dfl,anchor=north] at (0.275,1.85) {input};
+\cbx{dBlueF}{dBlueE}{0.70}{1.88}{1.72}{2.33}{Router\\MobileNetV3-L}
+\bx{1.92}{1.88}{3.03}{2.33}{Softmax\\with $T=0.5$}
+\draw[fill=dYelF,draw=dYelE,line width=0.6pt] (1.90,1.35) -- (2.475,1.72) -- (3.05,1.35) -- (2.475,0.98) -- cycle;
+\node[font=\dfl,align=center] at (2.475,1.35) {$p_{\max}\geq\tau$ and\\class $\neq$ other?};
+\tbx{dRedF}{dRedE}{0.05}{1.17}{1.25}{1.53}{Reject: image\\not supported}
+\cbx{dPurpF}{dPurpE}{1.85}{0.45}{3.10}{0.82}{DualPath Mamba-ViT\\(routed head)}
+\bx{1.00}{0.45}{1.65}{0.82}{Grad-CAM++}
+\tbx{dGrnF}{dGrnE}{0.05}{0.45}{0.82}{0.82}{{\dfl Class, prob.}\\{\dfl and heat map}}
+\draw[ar] (0.50,2.105) -- (0.70,2.105);
+\draw[ar] (1.72,2.105) -- (1.92,2.105);
+\draw[ar] (2.475,1.88) -- (2.475,1.72);
+\draw[ar] (1.90,1.35) -- (1.25,1.35);
+\node[font=\dfl,anchor=south] at (1.57,1.36) {no};
+\draw[ar] (2.475,0.98) -- (2.475,0.82);
+\node[font=\dfl,anchor=west] at (2.50,0.90) {yes};
+\draw[ar] (1.85,0.635) -- (1.65,0.635);
+\draw[ar] (1.00,0.635) -- (0.82,0.635);
+\end{tikzpicture}
