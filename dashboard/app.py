@@ -107,10 +107,16 @@ ICON = {
 TASK_ICON = {'skin': 'skin', 'retina': 'retina', 'kvasir': 'gi'}
 
 # ── HTML pieces ──────────────────────────────────────────────────────────────
+def _pct(p):
+    """Percent text for the router bars: anything below 0.1% is shown as '<0.1%'."""
+    v = 100 * float(p)
+    return '<0.1%' if v < 0.1 else f'{v:.1f}%'
+
+
 def _bar(label, p, strong=False):
     return (f'<div class="rbar"><span class="rbar-l{" strong" if strong else ""}">{html.escape(label)}</span>'
             f'<span class="rbar-t"><span class="rbar-f" style="width:{100*p:.1f}%"></span></span>'
-            f'<span class="rbar-v">{100*p:.1f}%</span></div>')
+            f'<span class="rbar-v">{_pct(p)}</span></div>')
 
 
 def router_html(probs, chosen):

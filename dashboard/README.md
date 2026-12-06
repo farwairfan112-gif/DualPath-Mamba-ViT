@@ -51,8 +51,8 @@ about 3 s with Grad-CAM++.
 ## Run on your computer
 
 ```bash
-git clone https://github.com/<you>/dualpath-dashboard.git
-cd dualpath-dashboard
+git clone https://github.com/farwairfan112-gif/DualPath-Mamba-ViT.git
+cd DualPath-Mamba-ViT/dashboard
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements-cpu.txt                    # CPU-only PyTorch, smaller download
 # put dpmv_main_A15_fp16.pt and router.pt in weights/
