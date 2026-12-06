@@ -70,7 +70,10 @@ pip install -r requirements.txt
 python app.py        # http://127.0.0.1:7860
 ```
 
-See [`dashboard/README.md`](dashboard/README.md) for running it on Hugging Face Spaces. Trained weights: *to be released* (link will be added here).
+- **Live demo:** https://huggingface.co/spaces/YOUR-HF-NAME/dualpath-mamba-vit-demo
+- **Trained weights:** https://huggingface.co/YOUR-HF-NAME/dualpath-mamba-vit (`dpmv_main_A15_fp16.pt`, main model; `router.pt`, image-type router)
+
+To run the demo yourself on Hugging Face Spaces, follow [`dashboard/README.md`](dashboard/README.md).
 
 ## Datasets
 

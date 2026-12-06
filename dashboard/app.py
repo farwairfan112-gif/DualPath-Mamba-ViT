@@ -22,6 +22,14 @@ from dpmv.router import Router
 from dpmv.preprocess import main_input
 from dpmv.cam import gradcam_pp, overlay
 
+# On a Hugging Face ZeroGPU Space the `spaces` package is present: analyze() then gets a GPU
+# for each call. Everywhere else (laptop, CPU Space) the decorator does nothing.
+try:
+    import spaces
+    GPU = spaces.GPU(duration=60)
+except ImportError:
+    GPU = lambda f: f
+
 ROOT = Path(__file__).parent
 WEIGHTS = ROOT / 'weights'
 MAIN_FILE = os.environ.get('MAIN_WEIGHTS', 'dpmv_main_A15_fp16.pt')
@@ -67,6 +75,8 @@ if main_path is not None:
 else:
     torch.manual_seed(0)
     MODEL = DualPathMambaViT().eval()
+DEVICE = 'cuda' if torch.cuda.is_available() else 'cpu'
+MODEL = MODEL.to(DEVICE)
 ROUTER = Router(router_path)
 N_PARAMS = sum(p.numel() for p in MODEL.parameters()) / 1e6
 print(f'[dashboard] main weights: {main_path} | router: {router_path} | demo mode: {DEMO}')
@@ -139,6 +149,7 @@ READY_HTML = '''<div class="card empty ready"><div class="empty-t">Image loaded<
 
 
 # ── inference ────────────────────────────────────────────────────────────────
+@GPU
 def analyze(img, mode, show_cam):
     hide = gr.update(value=None, visible=False)
     if img is None:
@@ -157,9 +168,9 @@ def analyze(img, mode, show_cam):
         how = f'chosen by hand, router says {ROUTER_NAMES[decision]}'
 
     x, disp = main_input(img, task)
-    x = x.unsqueeze(0)
+    x = x.unsqueeze(0).to(DEVICE)
     with torch.no_grad():
-        p = torch.softmax(MODEL(x, task=task).float(), dim=1)[0].numpy()
+        p = torch.softmax(MODEL(x, task=task).float(), dim=1)[0].cpu().numpy()
     names = TASKS[task]['names']
     top = int(p.argmax())
     label = {names[i]: float(p[i]) for i in range(len(names))}

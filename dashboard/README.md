@@ -4,10 +4,9 @@ emoji: 🧠
 colorFrom: purple
 colorTo: pink
 sdk: gradio
-sdk_version: 6.32.0
 app_file: app.py
 pinned: false
-short_description: One model for skin, retina and GI images, with an auto router
+short_description: One model for skin, retina and GI images
 ---
 
 # DualPath Mamba-ViT — dashboard
@@ -55,7 +54,7 @@ about 3 s with Grad-CAM++.
 git clone https://github.com/<you>/dualpath-dashboard.git
 cd dualpath-dashboard
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-cpu.txt                    # CPU-only PyTorch, smaller download
 # put dpmv_main_A15_fp16.pt and router.pt in weights/
 python app.py                                          # http://127.0.0.1:7860
 ```
@@ -63,20 +62,19 @@ python app.py                                          # http://127.0.0.1:7860
 Without weights the app still starts in **demo mode** (random outputs, with a banner), which is
 handy for working on the interface.
 
-## Put it on Hugging Face Spaces
+## Put it on Hugging Face Spaces (browser only, no git needed)
 
-1. Create a **model** repo for the weights and upload both files:
-   ```bash
-   pip install -U huggingface_hub
-   huggingface-cli login
-   huggingface-cli upload <you>/dualpath-mamba-vit weights/dpmv_main_A15_fp16.pt dpmv_main_A15_fp16.pt
-   huggingface-cli upload <you>/dualpath-mamba-vit weights/router.pt router.pt
-   ```
-2. Create a new **Space** (SDK: Gradio, hardware: CPU basic) and push this repo to it.
-3. In the Space's *Settings → Variables*, add `HF_WEIGHTS_REPO = <you>/dualpath-mamba-vit`.
-   (If the model repo is private, also add a secret `HF_TOKEN`.)
+**1. Upload the weights to a model repo**
+1. Sign in at huggingface.co, click your profile picture → **New Model**.
+2. Name it `dualpath-mamba-vit`, licence of your choice, **Public**, then **Create model**.
+3. Open **Files and versions** → **Add file** → **Upload files**, drag in `dpmv_main_A15_fp16.pt` and `router.pt`, and click **Commit changes to main**.
 
-The YAML block at the top of this README is the Space configuration.
+**2. Create the Space**
+1. Profile picture → **New Space**. Name `dualpath-mamba-vit-demo`, SDK **Gradio**, template **Blank**, hardware **ZeroGPU** (or **CPU basic** if it can be selected), **Public** → **Create Space**. The app works on both: on ZeroGPU each analysis gets a GPU for a few seconds.
+2. In the Space, **Files** → **Add file** → **Upload files**, and drag in everything inside this `dashboard/` folder (`app.py`, `requirements.txt`, `README.md`, `assets/`, `dpmv/`, `examples/`). Do not upload `weights/` or `requirements-cpu.txt`. **Commit**.
+3. **Settings** → **Variables and secrets** → **New variable**: name `HF_WEIGHTS_REPO`, value `<your-hf-name>/dualpath-mamba-vit`. The Space restarts and downloads the weights on first start (a few minutes).
+
+The YAML block at the top of this README is the Space configuration. 
 
 ## Files
 
