@@ -1,0 +1,5 @@
+Set,Task,Images,Metric,MAIN,Specialist,Spec,Diff,CI,McNemar_p
+BCN20000,skin,16284,BAcc (%),46.02,A1,48.99,-2.97,"[-4.31, -1.59]",<0.001
+Derm7pt,skin,959,BAcc (%),70.99,A1,69.17,1.82,"[-2.40, +6.09]",0.089
+IDRiD (test),retina,103,QW kappa,0.602,A2,0.618,-0.016,"[-0.094, +0.061]",0.79
+GastroVision,GI,2147,BAcc (%),88.29,A3,87.99,0.3,"[-1.14, +1.69]",0.86
