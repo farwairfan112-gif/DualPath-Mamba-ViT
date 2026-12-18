@@ -2,11 +2,11 @@
 
 **One network for three screening tasks:** skin lesion classification (HAM10000, 7 classes), diabetic retinopathy grading (APTOS 2019, 5 grades) and gastrointestinal finding classification (Kvasir-v2, 8 classes).
 
-A ViT-Base spatial path and a Fourier (amplitude + phase) frequency path produce 196 tokens each. A frequency-Mamba cross-attention (FMCA) block fuses them, with a bidirectional Mamba branch running alongside spatial-to-spectral cross-attention, and three small heads give the labels. An image-type router and a web dashboard show how the model can be deployed.
+A ViT-Base spatial path and a Fourier (amplitude + phase) frequency path produce 196 tokens each. A frequency-Mamba cross-attention (FMCA) block fuses them, with a bidirectional Mamba branch running alongside spatial-to-spectral cross-attention, and three small heads give the labels. An image-type router rejects images of unsupported types before they reach the model.
 
 ![architecture](figures/architecture.png)
 
-> Code for the paper *"DualPath Mamba-ViT with Frequency-Mamba Cross-Attention for Simultaneous Tri-Domain Medical Image Diagnosis"* (Farwa Irfan, Muhammad Nouman Noor, FAST-NUCES Islamabad), submitted to *Computer Methods and Programs in Biomedicine*.
+> Code for the paper *"DualPath Mamba-ViT: One Network for Skin Lesion, Diabetic Retinopathy and Gastrointestinal Endoscopy Classification with Fewer Parameters"* (Farwa Irfan, Muhammad Nouman Noor, FAST-NUCES Islamabad). Manuscript in preparation.
 
 ## Results (held-out test sets)
 
@@ -19,13 +19,24 @@ A ViT-Base spatial path and a Fourier (amplitude + phase) frequency path produce
 | 5-fold ensemble | | 81.90 | 0.897 | 95.75 |
 | Three ViT-Base specialists | 257.41 M | 80.61 | 0.907 | 95.38 |
 
-The joint model matches the three specialists (paired bootstrap and McNemar tests: no significant difference on any task) with **60.8% fewer parameters**. All 15 ablation variants are in [`results/ablation_results.csv`](results/ablation_results.csv). Per-class precision, sensitivity, specificity and F1 are in [`results/main_per_class_metrics.csv`](results/main_per_class_metrics.csv), and the image-quality effect of contrast enhancement (PSNR, MSE, SSIM) in [`results/contrast_enhancement_psnr_ssim.csv`](results/contrast_enhancement_psnr_ssim.csv).
+On these internal test sets, no significant difference from the three specialists was detected on any task (paired bootstrap and McNemar tests), with **60.8% fewer parameters**. The frequency path and Mamba fusion gave no clear test gain over a joint ViT-only model (85.82 M parameters), so most of the saving comes from sharing one backbone. All 15 ablation variants are in [`results/ablation_results.csv`](results/ablation_results.csv). Per-class precision, sensitivity, specificity and F1 are in [`results/main_per_class_metrics.csv`](results/main_per_class_metrics.csv), and the image-quality effect of contrast enhancement (PSNR, MSE, SSIM) in [`results/contrast_enhancement_psnr_ssim.csv`](results/contrast_enhancement_psnr_ssim.csv).
+
+### External test sets (never used for training or selection)
+
+| Test set | Images | Joint model | Specialist | Difference [95% CI] |
+|---|---|---|---|---|
+| BCN20000 (skin, BAcc %) | 16,284 | 46.02 | 48.99 | −2.97 [−4.31, −1.59] |
+| Derm7pt (skin, BAcc %) | 959 | 70.99 | 69.17 | +1.82 [−2.40, +6.09] |
+| IDRiD test (retina, QWK) | 103 | 0.602 | 0.618 | −0.016 [−0.094, +0.061] |
+| GastroVision (GI, BAcc %, 3 exact Kvasir copies removed) | 2,147 | 88.29 | 87.99 | +0.30 [−1.14, +1.69] |
+
+All models lose accuracy on external data. The joint model is significantly below the skin specialist on BCN20000 and close to the specialists on the other three sets. Summary in [`results/external_test_sets.csv`](results/external_test_sets.csv); full Derm7pt and GastroVision metrics in [`results/external_derm7pt_gastrovision_strict.csv`](results/external_derm7pt_gastrovision_strict.csv).
 
 ## Figures
 
 | | |
 |---|---|
-| FMCA block ![fmca](figures/fmca.png) | Router and deployment ![router](figures/router.png) |
+| FMCA block ![fmca](figures/fmca.png) | Image-type router ![router](figures/router.png) |
 | Ablation study ![ablation](figures/ablation.png) | Cross-validation ![cv](figures/cross_validation.png) |
 
 ![confusion](figures/confusion.png)
@@ -34,18 +45,14 @@ Grad-CAM++ maps on test images:
 
 ![gradcam](figures/gradcam.png)
 
-Dashboard:
-
-![dashboard](figures/dashboard.png)
-
 ## Repository layout
 
 | Path | What it is |
 |---|---|
 | `notebooks/01_ablations_A1-A15.ipynb` | All 15 ablation variants (A1–A3 single-task baselines, fusion, Mamba, loss, preprocessing and augmentation ablations, A15 selected configuration) |
 | `notebooks/02_main_model_and_cross_validation.ipynb` | Final model (A15 configuration, 50-epoch budget), 3-fold and 5-fold cross-validation, fold ensembles, efficiency report, Grad-CAM++ |
-| `notebooks/03_router_and_weight_export.ipynb` | Image-type router (MobileNetV3-Large: skin / retina / GI / other), fp16 weight export and the CPU-vs-CUDA parity check |
-| `dashboard/` | Gradio web app (runs on CPU; pure-PyTorch Mamba block with the same weights as the CUDA kernels) |
+| `notebooks/03_router_and_weight_export.ipynb` | Image-type router (MobileNetV3-Large: skin / retina / GI / other) and fp16 weight export |
+| `dashboard/` | Small Gradio app for trying the model locally (not part of the paper) |
 | `splits/` | Fixed Kvasir split and how the HAM10000 and APTOS splits are built |
 | `results/` | Result tables used in the paper |
 | `figures/` | Paper figures (PNG previews) |
@@ -61,32 +68,21 @@ The notebooks were run on Kaggle (Tesla T4, PyTorch with `mamba-ssm`). Attach th
 
 Then run the notebooks in order (01 → 02 → 03). Every split uses seed 42. Long runs save a checkpoint each epoch and resume automatically when the previous output is attached as input.
 
-## Dashboard
+## Trained weights
 
-```bash
-cd dashboard
-pip install -r requirements.txt
-# put dpmv_main_A15_fp16.pt and router.pt in dashboard/weights/
-python app.py        # http://127.0.0.1:7860
-```
-
-- **Live demo:** https://huggingface.co/spaces/YOUR-HF-NAME/dualpath-mamba-vit-demo
-- **Trained weights:** https://huggingface.co/YOUR-HF-NAME/dualpath-mamba-vit (`dpmv_main_A15_fp16.pt`, main model; `router.pt`, image-type router)
-
-To run the demo yourself on Hugging Face Spaces, follow [`dashboard/README.md`](dashboard/README.md).
+https://huggingface.co/farwairfan/dualpath-mamba-vit (`dpmv_main_A15_fp16.pt`, main model; `router.pt`, image-type router)
 
 ## Datasets
 
-HAM10000 (Tschandl et al., 2018), APTOS 2019 Blindness Detection (Kaggle), Kvasir-v2 (Pogorelov et al., 2017). The datasets are not redistributed here; download them from their original sources and follow their licences.
+HAM10000 (Tschandl et al., 2018), APTOS 2019 Blindness Detection (Kaggle), Kvasir-v2 (Pogorelov et al., 2017). External test sets: BCN20000 (Hernández-Pérez et al., 2024), Derm7pt (Kawahara et al., 2019), IDRiD (Porwal et al., 2018), GastroVision (Jha et al., 2023). The datasets are not redistributed here; download them from their original sources and follow their licences.
 
 ## Citation
 
 ```bibtex
-@article{irfan2026dualpath,
+@unpublished{irfan2026dualpath,
   author  = {Irfan, Farwa and Noor, Muhammad Nouman},
-  title   = {DualPath Mamba-ViT with Frequency-Mamba Cross-Attention for Simultaneous Tri-Domain Medical Image Diagnosis},
-  journal = {Computer Methods and Programs in Biomedicine},
-  note    = {Under review},
+  title   = {DualPath Mamba-ViT: One Network for Skin Lesion, Diabetic Retinopathy and Gastrointestinal Endoscopy Classification with Fewer Parameters},
+  note    = {Manuscript in preparation},
   year    = {2026}
 }
 ```
