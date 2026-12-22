@@ -1,0 +1,5 @@
+,Val skin,Val skin,Val skin,Val retina,Val retina,Val retina,Val kvasir,Val kvasir,Val kvasir,Val S,Val S,Val S,Test skin,Test skin,Test skin,Test retina,Test retina,Test retina,Test kvasir,Test kvasir,Test kvasir,Test S,Test S,Test S
+,mean,std,count,mean,std,count,mean,std,count,mean,std,count,mean,std,count,mean,std,count,mean,std,count,mean,std,count
+Group,,,,,,,,,,,,,,,,,,,,,,,,
+FMCA (full model),83.6,1.386,3,0.9,0.005,3,94.587,0.508,3,268.213,1.289,3,80.74,0.917,3,0.909,0.009,3,95.417,0.577,3,267.007,0.33,3
+Joint ViT-only,83.137,1.255,3,0.898,0.003,3,94.623,0.453,3,267.553,1.63,3,81.73,1.502,3,0.903,0.008,3,95.247,0.329,3,267.32,2.506,3
