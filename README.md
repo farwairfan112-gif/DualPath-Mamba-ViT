@@ -2,11 +2,11 @@
 
 **One network for three screening tasks:** skin lesion classification (HAM10000, 7 classes), diabetic retinopathy grading (APTOS 2019, 5 grades) and gastrointestinal finding classification (Kvasir-v2, 8 classes).
 
-A ViT-Base spatial path and a Fourier (amplitude + phase) frequency path produce 196 tokens each. A frequency-Mamba cross-attention (FMCA) block fuses them, with a bidirectional Mamba branch running alongside spatial-to-spectral cross-attention, and three small heads give the labels. An image-type router rejects images of unsupported types before they reach the model.
+A ViT-Base spatial path and a Fourier (amplitude + phase) frequency path produce 196 tokens each. A frequency-Mamba cross-attention (FMCA) block fuses them, with a bidirectional Mamba branch running alongside spatial-to-spectral cross-attention, and three small heads give the labels.
 
 ![architecture](figures/architecture.png)
 
-> Code for the paper *"DualPath Mamba-ViT: One Network for Skin Lesion, Diabetic Retinopathy and Gastrointestinal Endoscopy Classification with Fewer Parameters"* (Farwa Irfan, Muhammad Nouman Noor, FAST-NUCES Islamabad). Manuscript in preparation.
+> Code for the paper *"DualPath Mamba-ViT with Frequency-Mamba Cross-Attention for Simultaneous Tri-Domain Medical Image Diagnosis"* (Farwa Irfan, Muhammad Nouman Noor, FAST-NUCES Islamabad). Manuscript in preparation.
 
 ## Results (held-out test sets)
 
@@ -36,10 +36,9 @@ All models lose accuracy on external data. The joint model is significantly belo
 
 | | |
 |---|---|
-| FMCA block ![fmca](figures/fmca.png) | Image-type router ![router](figures/router.png) |
+| FMCA block ![fmca](figures/fmca.png) | Per-class confusion matrices ![confusion](figures/confusion.png) |
 | Ablation study ![ablation](figures/ablation.png) | Cross-validation ![cv](figures/cross_validation.png) |
 
-![confusion](figures/confusion.png)
 
 Grad-CAM++ maps on test images:
 
@@ -51,12 +50,13 @@ Grad-CAM++ maps on test images:
 |---|---|
 | `notebooks/01_ablations_A1-A15.ipynb` | All 15 ablation variants (A1–A3 single-task baselines, fusion, Mamba, loss, preprocessing and augmentation ablations, A15 selected configuration) |
 | `notebooks/02_main_model_and_cross_validation.ipynb` | Final model (A15 configuration, 50-epoch budget), 3-fold and 5-fold cross-validation, fold ensembles, efficiency report, Grad-CAM++ |
-| `notebooks/03_router_and_weight_export.ipynb` | Image-type router (MobileNetV3-Large: skin / retina / GI / other) and fp16 weight export |
+| `notebooks/03_router_and_weight_export.ipynb` | fp16 weight export (also trains the image-type router used only by the demo app; not part of the paper) |
+| `notebooks/05_ablation_seeds_A16-A20.ipynb` | A16 (joint ViT-only matched to A15) and three-seed repeats of A15 and A16 (A17–A20), with the seed analysis |
 | `dashboard/` | Small Gradio app for trying the model locally (not part of the paper) |
 | `splits/` | Fixed Kvasir split and how the HAM10000 and APTOS splits are built |
 | `results/` | Result tables used in the paper |
 | `figures/` | Paper figures (PNG previews) |
-| `paper_figures/` | TikZ (LaTeX) source of the schematic figures (architecture, FMCA block, router) |
+| `paper_figures/` | TikZ (LaTeX) source of the schematic figures (architecture, FMCA block) |
 
 ## Reproduce
 
@@ -70,7 +70,7 @@ Then run the notebooks in order (01 → 02 → 03). Every split uses seed 42. Lo
 
 ## Trained weights
 
-https://huggingface.co/farwairfan/dualpath-mamba-vit (`dpmv_main_A15_fp16.pt`, main model; `router.pt`, image-type router)
+https://huggingface.co/farwairfan/dualpath-mamba-vit (`dpmv_main_A15_fp16.pt`, main model; `router.pt`, image-type router for the demo app)
 
 ## Datasets
 
@@ -81,7 +81,7 @@ HAM10000 (Tschandl et al., 2018), APTOS 2019 Blindness Detection (Kaggle), Kvasi
 ```bibtex
 @unpublished{irfan2026dualpath,
   author  = {Irfan, Farwa and Noor, Muhammad Nouman},
-  title   = {DualPath Mamba-ViT: One Network for Skin Lesion, Diabetic Retinopathy and Gastrointestinal Endoscopy Classification with Fewer Parameters},
+  title   = {DualPath Mamba-ViT with Frequency-Mamba Cross-Attention for Simultaneous Tri-Domain Medical Image Diagnosis},
   note    = {Manuscript in preparation},
   year    = {2026}
 }
